@@ -1,0 +1,38 @@
+## Process types
+
+There will be 2 types of nodes, running 3 different types of processes:
+
+* One IO server
+    - 1 or more IO processes
+* Many compute nodes, each with
+    - 1 relay process (between the node and the IO server)
+    - Many compute processes
+    
+![plan](doc/plan.svg  "Plan")
+
+## General flow of data
+
+1. Computation data is exchanged exclusively between compute nodes as the model is running (part of this project?)
+2. On each node, results are first transmitted from every compute process to their relay process
+3. Results from each relay process will be transmitted to the IO server
+4. IO server writes everything into files
+
+## Communication details
+
+
+* Relay processes
+    * Will collect data in circular buffers ("local")
+    * 1 buffer for each compute process on the node
+    * Data exchanged directly through shared memory
+        * Written in place by the compute processes?
+* IO server processes
+    * Will collect data in circular buffers ("remote")
+    * 1 buffer for each relay process
+    * Data exchanged using MPI 1-sided
+    
+## Implementation elements
+
+* **MPI instrumentation**. The mpi-tools library (?) intercepts every MPI calls and collects timing and data transfer statistics.
+* **Shared memory circular buffer**. Allows to locally accumulate data from compute processes on their node.
+* **Memory arena ?**. Allows to manage shared memory on a compute node.
+* **Remote circular buffer**. Allows to transfer data 
