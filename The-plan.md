@@ -2,13 +2,13 @@
 
 There will be 2 types of nodes, running 3 different types of processes:
 
-* One IO server
-    - 1 or more IO processes
+* One or more IO server nodes
+    - Multiple IO processes each
 * Many compute nodes, each with
     - 1 relay process (between the node and the IO server)
     - Many compute processes
     
-[[doc/plan.svg]]
+![plan](https://github.com/mfvalin/io-server/raw/main/doc/plan.svg)
 
 ## General flow of data
 
