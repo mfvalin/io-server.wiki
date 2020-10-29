@@ -24,7 +24,7 @@ There will be 2 types of nodes, running 3 different types of processes:
     * Will collect data in circular buffers ("local")
     * 1 buffer for each compute process on the node
     * Data exchanged directly through shared memory
-        * Written in place by the compute processes?
+        * Written in place by the compute processes? (using the memory arena component)
 * IO server processes
     * Will collect data in circular buffers ("remote")
     * 1 buffer for each relay process
