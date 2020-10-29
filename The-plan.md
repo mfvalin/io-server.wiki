@@ -33,6 +33,6 @@ There will be 2 types of nodes, running 3 different types of processes:
 ## Implementation elements
 
 * **MPI instrumentation**. The mpi-tools library (?) intercepts every MPI calls and collects timing and data transfer statistics.
-* **Shared memory circular buffer**. Allows to locally accumulate data from compute processes on their node.
+* **Shared memory circular buffer**. Allows to locally accumulate data from compute processes on their node. (lockless first-in first-out queue)
 * **Memory arena ?**. Allows to manage shared memory on a compute node.
 * **Remote circular buffer**. Allows to transfer data 
