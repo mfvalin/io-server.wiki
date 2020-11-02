@@ -51,4 +51,4 @@ More details on that in [Implementation elements](#Implementation)
 * **Shared memory circular buffer**. Allows to locally accumulate data from compute processes on their node. (lockless first-in first-out queue)
 * **Memory arena ?**. Allows to manage shared memory on a compute node. (keep tabs on the circular buffers herd)
 * **Remote circular buffer**. Allows to transfer data (MPI flavor of shared memory sibling)
-* **Simple Heap Manager** Allows to manage output memory blocks by the model processes
+* **Simple Heap Manager** Allows to manage output memory blocks by the model processes (a heap would normally be a memory block from the memory arena)
