@@ -10,14 +10,17 @@ There will be 2 types of nodes, running 3 different types of processes:
     
 ![plan](https://github.com/mfvalin/io-server/raw/main/doc/plan.svg)
 
-## General flow of data
 
-![data_flow](https://github.com/mfvalin/io-server/raw/main/doc/communication_pattern.svg)
+## General flow of data
 
 1. Computation data is exchanged exclusively between compute nodes as the model is running (part of this project?)
 2. On each node, results are first transmitted from every compute process to their relay process
 3. Results from each relay process will be transmitted to the IO server
 4. IO server writes everything into files and performs optional horizontal interpolations
+
+
+<img src="https://github.com/mfvalin/io-server/raw/main/doc/communication_pattern.svg" alt="data_flow"
+	title="Data flow" width="300"/>
 
 
 ## Communication details
