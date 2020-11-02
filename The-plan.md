@@ -1,3 +1,4 @@
+
 ## Process types
 
 There will be 2 types of nodes, running 3 different types of processes:
@@ -25,14 +26,22 @@ There will be 2 types of nodes, running 3 different types of processes:
 
 ## Communication details
 
+In general, all data is transferred using a first in, first out (FIFO) queue,
+where each queue is only used by a single sender and a single receiver.
+These queues are implemented in a lockless fashion with circular buffers.
+More details on that in [Implementation elements](#Implementation)
 
 * Relay processes
-    * Will collect data in circular buffers ("local")
+    * Will collect data in local circular buffers, located in shared memory
     * 1 buffer for each compute process on the node
     * Data exchanged directly through shared memory
-        * Written in place by the compute processes? (using the memory arena component)
+        * Written in place by the compute processes, using the memory arena component
+
+    <img src="https://github.com/mfvalin/io-server/raw/main/doc/local_circular_buffers.svg"
+         title="Shared memory circular buffers" width="500" />
+
 * IO server processes
-    * Will collect data in circular buffers ("remote")
+    * Will collect data in remote circular buffers (located on the server)
     * 1 buffer for each relay process
     * Data exchanged using MPI 1-sided
     
