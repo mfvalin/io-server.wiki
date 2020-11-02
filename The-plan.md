@@ -35,7 +35,7 @@ More details on that in [Implementation elements](#Implementation)
     * Will collect data in local circular buffers, located in shared memory
     * 1 buffer for each compute process on the node
     * Data exchanged directly through shared memory
-        * Written in place by the compute processes, using the memory arena component
+        * Written in place by the compute processes, using the memory arena component and the heap manager
 
     <img src="https://github.com/mfvalin/io-server/raw/main/doc/local_circular_buffers.svg"
          title="Shared memory circular buffers" width="500" />
