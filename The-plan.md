@@ -71,3 +71,29 @@ More details on that in [Implementation elements](#Implementation)
   - Only the producer modifies the end pointer
   - Only the consumer modifies the start pointer
   - Every other operations (than add/consume) only read these pointers
+
+### Remote circular buffer
+
+- Stored in a memory area that is only accessible by one of the nodes. In our case, the consumer node holds the data, since the goal is to transfer it there.
+- Uses almost the same protocol to produce/consume as the local circular buffer. However, since communication is more expensive, we want to minimize the number of MPI API calls. Proposed plan:
+  - The buffer header will be present (duplicated) on both users of the queue. The *local* header in on the consumer node (same as the data), the *remote* header in on the producer node. Here, *local* and *remote* are in relation to the place where the data is located.
+  - To add data, the producer:
+    - Checks the *remote* header for available space (no communication)
+    - If there isn't enough, reads the *local* header (communication), updates the *remote* version, checks for space again
+    - If there still isn't enough space, writes on the *local* header (communication) that it is waiting for space
+    - Waits for space to be available, only checks the *remote* header (no communication)
+    - When there is **finally** some space, puts the data (communication), then updates the *remote* header with the new pointer (no communication)
+    - If the consumer is waiting for data, updates the *local* header too (communication)
+  - To extract data, the consumer:
+    - Checks the *local* header for available data (no communication)
+    - If there isn't any, reads the *remote* header (communication), updates the *local* version, checks for data again
+    - If there still isn't enough data, writes on the *remote* header (communication) that it is waiting for data
+    - Waits for data to appear, only checking the *local* header (no communication)
+    - When the data is **finally** there, reads it (no communication), then updates the *local* header with the new pointer (no communication)
+    - If the producer is waiting for space, updates the *remote* header too (communication)
+  - **Still missing**. It's not described here yet, but we need to make sure that the two processes don't wait forever on each other. A problem can occur if, for example:
+    - Producer checks *local* for space
+    - Consumer updates *local* header
+    - Producer realizes there isn't enough space, so asks the consumer to notify when there is space again
+    - Consumer doesn't say anything because it has already finished its update
+    - *How do we deal with that?*
