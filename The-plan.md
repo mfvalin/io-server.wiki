@@ -61,16 +61,16 @@ More details on that in [Implementation elements](#Implementation)
 - To add data to the queue, the producer
   - waits until there is enough free space
   - puts the data in the next available slot(s)
-  - updates the *end* pointer of the queue
+  - updates the *insertion* pointer of the queue
 - To take data from the queue, the consumer
   - waits until there is data in the queue
   - reads the data
-  - updates the *start* pointer of the queue
-- The entire set of operations take place without any lock
-  - *Do we want the two pointers (start/end) to be on different cache lines?*
-  - Only the producer modifies the end pointer
-  - Only the consumer modifies the start pointer
-  - Every other operations (than add/consume) only read these pointers
+  - updates the *extraction* pointer of the queue
+- The entire set of operations takes place without any lock
+  - *Do we want the two pointers (insertion/extraction) to be on different cache lines?*
+  - Only the producer modifies the insertion pointer
+  - Only the consumer modifies the extraction pointer
+  - Every other operation (than add/consume) only reads these pointers
 
 ### Remote circular buffer
 
