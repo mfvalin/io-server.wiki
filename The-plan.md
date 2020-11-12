@@ -74,26 +74,20 @@ More details on that in [Implementation elements](#Implementation)
 
 ### Remote circular buffer
 
-- Stored in a memory area that is only accessible by one of the nodes. In our case, the consumer node holds the data, since the goal is to transfer it there.
-- Uses almost the same protocol to produce/consume as the local circular buffer. However, since communication is more expensive, we want to minimize the number of MPI API calls. Proposed plan:
-  - The buffer header will be present (duplicated) on both users of the queue. The *local* header in on the consumer node (same as the data), the *remote* header in on the producer node. Here, *local* and *remote* are in relation to the place where the data is located.
-  - To add data, the producer:
-    - Checks the *remote* header for available space (no communication)
-    - If there isn't enough, reads the *local* header (communication), updates the *remote* version, checks for space again
-    - If there still isn't enough space, writes on the *local* header (communication) that it is waiting for space
-    - Waits for space to be available, only checks the *remote* header (no communication)
-    - When there is **finally** some space, puts the data (communication), then updates the *remote* header with the new pointer (no communication)
-    - If the consumer is waiting for data, updates the *local* header too (communication)
-  - To extract data, the consumer:
-    - Checks the *local* header for available data (no communication)
-    - If there isn't any, reads the *remote* header (communication), updates the *local* version, checks for data again
-    - If there still isn't enough data, writes on the *remote* header (communication) that it is waiting for data
-    - Waits for data to appear, only checking the *local* header (no communication)
-    - When the data is **finally** there, reads it (no communication), then updates the *local* header with the new pointer (no communication)
-    - If the producer is waiting for space, updates the *remote* header too (communication)
-  - **Still missing**. It's not described here yet, but we need to make sure that the two processes don't wait forever on each other. A problem can occur if, for example:
-    - Producer checks *local* for space
-    - Consumer updates *local* header
-    - Producer realizes there isn't enough space, so asks the consumer to notify when there is space again
-    - Consumer doesn't say anything because it has already finished its update
-    - *How do we deal with that?*
+- Stored in a memory area that is only accessible by one of the two nodes that use the buffer. In our case, the consumer node holds the data, since the goal is to transfer it there.
+- Uses almost the same protocol to produce/consume as the local circular buffer. However, since communication is more expensive, we want to minimize the number of MPI API calls that require synchronization. More specifically, *only the producer will perform data transfers between the two nodes*. This means that the consumer node will always be passive with respect to these data transfers.
+- We will choose a buffer size such that the producer should not have to wait to insert anything. If we get to a point where it does have to wait, we have other issues to deal with first.
+- While the buffer itself is only located on the consumer node, the producer holds a copy of the buffer header (mostly pointers to start and end of data).
+- To add data, the producer:
+  - Checks its local header for available space (no communication)
+  - If there isn't enough space
+    a. Updates its local header with the version on the consumer node (communication)
+    b. Checks locally if there's enough space. If there is, all good, we can move on. Otherwise go to c.
+    c. Nanosleep or something, then go back to a.
+  - The previous step is basically a busy wait, which is why we need to choose a buffer size large enough to ensure that this loop never iterates more than once.
+  - Puts the data
+  - Updates the header locally (no communication) and on the consumer node (communication)
+- To extract data, the consumer:
+  - Checks repeatedly its local header for available data (no communication). While this is a busy wait loop, this one is not as bad since there is no data transferred between nodes, just wait and refresh.
+  - When the data is there, reads it (no communication), then updates its local header with the new pointer (no communication).
+  - Don't update the header version on the producer node, that node will do it itself when necessary
