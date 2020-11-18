@@ -41,7 +41,7 @@ More details on that in [Implementation elements](#Implementation)
          title="Shared memory circular buffers" width="500" />
 
 * IO server processes
-    * Will collect data in remote circular buffers (located on the server)
+    * Will collect data in distributed circular buffers (stored on the server)
     * 1 buffer for each relay process
     * Data exchanged using MPI 1-sided
     
@@ -50,7 +50,7 @@ More details on that in [Implementation elements](#Implementation)
 * **MPI instrumentation**. The mpi-tools library (?) intercepts every MPI calls and collects timing and data transfer statistics.
 * **Shared memory circular buffer**. Allows to locally accumulate data from compute processes on their node. (lockless first-in first-out queue)
 * **Memory arena ?**. Allows to manage shared memory on a compute node. (keep tabs on the circular buffers herd)
-* **Remote circular buffer**. Allows to transfer data (MPI flavor of shared memory sibling)
+* **Distributed circular buffer**. Allows to transfer data (MPI flavor of shared memory sibling)
 * **Simple Heap Manager**. Allows to manage output memory blocks by the model processes (a heap would normally be a memory block from the memory arena)
 * **Communication protocol(s)**. Define how data is exchanged between processes on a node and between nodes. Also determine how buffers are updated.
 
@@ -72,16 +72,16 @@ More details on that in [Implementation elements](#Implementation)
   - Only the consumer modifies the extraction pointer
   - Every other operation (than add/consume) only reads these pointers
 
-### Remote circular buffer
+### Distributed circular buffer
 
-- Stored in a memory area that is only accessible by one of the two nodes that use the buffer. In our case, the consumer node holds the data, since the goal is to transfer it there.
+- Stored in a shared memory area on the IO server. Directly accessible (for data extraction) by the consumer processes on that node, and remotely accessible (for data insertion) through 1-sided MPI calls by the producer processes. Each producer process is associated with a single instance of a (remotely located) circular buffer and will only insert data into that one.
 
-  <img src="https://github.com/mfvalin/io-server/raw/main/doc/remote_circular_buffers.svg"
-         title="Remote circular buffers" width="500" />
+  <img src="https://github.com/mfvalin/io-server/raw/main/doc/distributed_circular_buffers.svg"
+         title="Distributed circular buffers" width="500" />
 
 - Uses almost the same protocol to produce/consume as the local circular buffer. However, since communication is more expensive, we want to minimize the number of MPI API calls that require synchronization. More specifically, *only the producer will perform data transfers between the two nodes*. This means that the consumer node will always be passive with respect to these data transfers.
 - We will choose a buffer size such that the producer should not have to wait to insert anything. If we get to a point where it does have to wait, we have other issues to deal with first.
-- While the buffer itself is only located on the consumer node, the producer holds a copy of the buffer header (mostly pointers to start and end of data).
+- While the buffer set itself is only located on the consumer node, each producer holds a copy of its buffer instance header (mainly pointers to start and end of data).
 - To add data, the producer:
   - Checks its local header for available space (no communication)
   - If there isn't enough space
