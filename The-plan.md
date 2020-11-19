@@ -77,7 +77,7 @@ More details on that in [Implementation elements](#Implementation)
 - Stored in a shared memory area on the IO server. Directly accessible (for data extraction) by the consumer processes on that node, and remotely accessible (for data insertion) through 1-sided MPI calls by the producer processes. Each producer process is associated with a single instance of a (remotely located) circular buffer and will only insert data into that one.
 
   <img src="https://github.com/mfvalin/io-server/raw/main/doc/distributed_circular_buffers.svg"
-         title="Distributed circular buffers" width="500" />
+         title="Distributed circular buffers" width="700" />
 
 - Uses almost the same protocol to produce/consume as the local circular buffer. However, since communication is more expensive, we want to minimize the number of MPI API calls that require synchronization. More specifically, *only the producer will perform data transfers between the two nodes*. This means that the consumer node will always be passive with respect to these data transfers.
 - We will choose a buffer size such that the producer should not have to wait to insert anything. If we get to a point where it does have to wait, we have other issues to deal with first.
