@@ -38,7 +38,7 @@ More details on that in [Implementation elements](#Implementation)
         * Written in place by the compute processes, using the memory arena component and the heap manager
 
     <img src="https://github.com/mfvalin/io-server/raw/main/doc/local_circular_buffers.svg"
-         title="Shared memory circular buffers" width="500" />
+         title="Shared memory circular buffers" width="600" />
 
 * IO server processes
     * Will collect data in distributed circular buffers (stored on the server)
