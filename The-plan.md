@@ -101,3 +101,13 @@ More details on that in [Implementation elements](#Implementation)
  <img src="https://github.com/mfvalin/io-server/raw/main/doc/shared_memory_heap.svg"
          title="Shared memory heap" width="600" />
 
+- First location in heap signals how much space the heap occupies, in number of elements (including that first location and the last one)
+- Last location is a marker
+- Everything in between is a set of blocks
+- Each block:
+  - First and last location indicate block size, in number of elements, including all its "metadata"
+    - When negative, indicate that the block is free (and can be split if needed?)
+  - Second and second-to-last are HEAD/TAIL markers, to provide a mechanism to verify the bounds of a block
+  - The rest is the data
+
+
