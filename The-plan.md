@@ -55,12 +55,21 @@ More details on that in [Implementation elements](#Implementation)
     
 ## Implementation elements
 
-* **MPI instrumentation**. The mpi-tools library (?) intercepts every MPI calls and collects timing and data transfer statistics.
-* **Shared memory circular buffer**. Allows to locally accumulate data from compute processes on their node. (lockless first-in first-out queue)
-* **Memory arena ?**. Allows to manage shared memory on a compute node. (keep tabs on the circular buffers herd)
-* **Distributed circular buffer**. Allows to transfer data (MPI flavor of shared memory sibling)
-* **Simple Heap Manager**. Allows to manage output memory blocks by the model processes (a heap would normally be a memory block from the memory arena)
-* **Communication protocol(s)**. Define how data is exchanged between processes on a node and between nodes. Also determine how buffers are updated.
+* **MPI instrumentation** (separate project)
+    - The mpi-tools library intercepts every MPI calls and collects timing and data transfer statistics.
+* **Shared memory circular buffer**
+    - Allows to locally accumulate data from compute processes on their node
+    - Lockless first-in first-out queue
+* **Memory arena**
+    - Allows to manage shared memory on a compute node. (keeps tabs on the circular buffer herd)
+* **Distributed circular buffer**
+    - Allows to transfer data to the IO server
+    - MPI flavor of shared memory sibling
+* **Simple Heap Manager**
+    - Allows to manage output memory blocks by the model processes (a heap would normally be a memory block from the memory arena)
+* **Communication protocol(s)**
+    - Define how (in what format) data is exchanged between processes on a node and between nodes
+    - Determine how buffers are updated
 
 ### Circular buffer
 
