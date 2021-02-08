@@ -1,13 +1,21 @@
 
 ## Process types
 
-There will be 2 types of nodes, running 3 different types of processes:
+There will be 2 types of nodes, running 4 different types of processes:
 
-* One or more IO server nodes
-    - Multiple IO processes each
-* Many compute nodes, each with
-    - 1 relay process (between the node and the IO server)
-    - Many compute processes
+1. One or more IO server nodes, each with
+    1. Multiple data consumer processes
+        - Read data from buffers
+        - Process data + store it to disk
+    2. Multiple data receiver processes
+        - Act as communication channels
+        - Continuously sync buffers so that MPI communication is completed through that process
+2. Many compute nodes, each with
+    1. 1 relay process
+        - Communication between the node and the IO server
+    2. Many compute processes
+        - Do computations and produce data
+        - Store data in RAM accessible to Relay process
     
 ![plan](https://github.com/mfvalin/io-server/raw/main/doc/plan.svg)
 
