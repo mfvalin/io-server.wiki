@@ -9,7 +9,7 @@ There will be 2 types of nodes, running 4 different types of processes:
         - Process data + store it to disk
     2. Multiple data receiver processes
         - Act as communication channels
-        - Continuously sync buffers so that MPI communication is completed through that process
+        - Continuously sync buffers so that MPI communication through that process is completed
 2. Many compute nodes, each with
     1. 1 relay process
         - Communication between the node and the IO server
