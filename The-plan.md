@@ -12,7 +12,7 @@ There will be 2 types of nodes, running 3 different types of processes:
 ![plan](https://github.com/mfvalin/io-server/raw/main/doc/plan.svg)
 
 
-## General flow of data
+## General flow of data (for outputting results to disk)
 
 1. Computation data is exchanged exclusively between compute nodes as the model is running (not part of this project)
 2. On each node, results are first transmitted from every compute process to their relay process
