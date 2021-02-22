@@ -1,3 +1,5 @@
 Welcome to the io-server wiki!
 
 Here's what we are trying to do: [[The plan]]
+
+Here's what using it will look like: [[The API]]
