@@ -1,6 +1,6 @@
 = The API (user view) =
 
-== The Shared Memory Heap interface ==
+== The Shared Memory user interface ==
 declaring a heap
  use shmem_heap         ! acquire type definitions and associated procedures
  type(heap) :: h        ! a (shared) memory heap
