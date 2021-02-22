@@ -1,4 +1,14 @@
 = Internal APIs =
 == heap manager ==
+declaring a heap
+ use shmem_heap         ! acquire type definitions and associated procedures
+ type(heap) :: h        ! a (shared) memory heap
+creating a heap
+ type(C_PTR) :: p, addr
+ p = h % create(addr, heap_size)  ! addr must point to a valid memory address
+acquiring an already created heap  (normally done only by the io server package)
+ type(C_PTR) :: p, addr
+ p = h % clone(addr)        ! addr must be the address of a valid heap
+
 == local circular buffer ==
 == remote circular buffer (DCB) ==
