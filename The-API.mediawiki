@@ -1,4 +1,4 @@
-= The API =
+= The API (user view) =
 
 == The Shared Memory Heap interface ==
 declaring a heap
