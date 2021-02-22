@@ -1,22 +1,23 @@
 = The API =
 
 == The Shared Memory Heap interface ==
-declaring a heap
- type(heap) :: h
-creating a heap  (normally done by the io server package)
+declaring a heap (necessary in model code)
+ use shmem_heap         ! acquire type definitions and associated procedures
+ type(heap) :: h        ! a (shared) memory heap
+creating a heap  (normally done only by the io server package)
  type(C_PTR) :: p
  p = h % create(heap_size)  ! p must point to a valid memory address
-acquiring an already created heap  (normally done by the io server package)
+acquiring an already created heap  (normally done only by the io server package)
  type(C_PTR) :: p, addr
  p = h % clone(addr)        ! addr must be the address of a valid heap
-accessing one of the IO server package heaps (n expected to be 0)
- integer :: n, status
+accessing one of the IO server package heaps (necessary in model code)
+ integer :: n, status            ! n expected to be 0
  status = io_server_heap(h, n)   ! return 0 if O.K., error code otherwise
-allocating memory blocks on a heap
+allocating memory blocks on a heap   (not expected in model code)
  type(C_PTR) :: block
  integer(C_SIZE_T) :: nbytes
  block = h % alloc(nbytes)
-allocating Fortran arrays on a heap
+allocating Fortran arrays on a heap (expected in model code)
  integer(kind=4), dimension(:,:),  pointer :: iarray2d
  real(kind=8), dimension(:,:,:,:), pointer :: darray4d
  integer :: ni, nj, nk, nt
