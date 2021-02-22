@@ -9,6 +9,9 @@ creating a heap
 acquiring an already created heap  (normally done only by the io server package)
  type(C_PTR) :: p, addr
  p = h % clone(addr)        ! addr must be the address of a valid heap
-
+allocating memory blocks on a heap
+ type(C_PTR) :: block
+ integer(C_SIZE_T) :: nbytes
+ block = h % alloc(nbytes)
 == local circular buffer ==
 == remote circular buffer (DCB) ==
