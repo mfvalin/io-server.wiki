@@ -1,16 +1,10 @@
 = The API =
 
 == The Shared Memory Heap interface ==
-declaring a heap (necessary in model code)
+declaring a heap
  use shmem_heap         ! acquire type definitions and associated procedures
  type(heap) :: h        ! a (shared) memory heap
-creating a heap  (normally done only by the io server package)
- type(C_PTR) :: p
- p = h % create(heap_size)  ! p must point to a valid memory address
-acquiring an already created heap  (normally done only by the io server package)
- type(C_PTR) :: p, addr
- p = h % clone(addr)        ! addr must be the address of a valid heap
-accessing one of the IO server package heaps (necessary in model code)
+accessing one of the IO server package heaps
  integer :: n, status            ! n expected to be 0
  status = io_server_heap(h, n)   ! return 0 if O.K., error code otherwise
 allocating memory blocks on a heap   (not expected in model code)
