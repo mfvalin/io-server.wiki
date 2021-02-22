@@ -18,8 +18,10 @@ accessing one of the IO server package heaps
  integer :: ni, nj, nk, nt
  type(block_meta_f08) :: ibmi2d, dbmi4d            ! metadata associated to the arrays
  ibmi2d = h % allocate(iarray2d, [ni, nj])         ! allocate a 2D integer Fortran array
+ iarray2d = 0                                      ! use iarray2d
  h % free(ibmi2d)                                  ! free using metadata
  dbmi4d = h % allocate(darray4d, [ni, nj, nk, nt]) ! allocate a 4D real*8 Fortran array
+ darray4d = 0.0_8                                  ! use darray4d
  h % free(dbmi4d)                                  ! free using metadata
 == The model interface to the IO server package ==
 
