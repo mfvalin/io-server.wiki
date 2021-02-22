@@ -7,17 +7,20 @@ declaring a heap
 accessing one of the IO server package heaps
  integer :: n, status            ! n expected to be 0
  status = io_server_heap(h, n)   ! return 0 if O.K., error code otherwise
-allocating memory blocks on a heap   (not expected in model code)
+(de)allocating memory blocks on a heap   (not expected in model code)
  type(C_PTR) :: block
  integer(C_SIZE_T) :: nbytes
  block = h % alloc(nbytes)
-allocating Fortran arrays on a heap (expected in model code)
+ status = h % free(block)
+(de)allocating Fortran arrays on a heap (expected in model code)
  integer(kind=4), dimension(:,:),  pointer :: iarray2d
  real(kind=8), dimension(:,:,:,:), pointer :: darray4d
  integer :: ni, nj, nk, nt
  type(block_meta_f08) :: ibmi2d, dbmi4d            ! metadata associated to the arrays
  ibmi2d = h % allocate(iarray2d, [ni, nj])         ! allocate a 2D integer Fortran array
+ h % free(ibmi2d)                                  ! free using metadata
  dbmi4d = h % allocate(darray4d, [ni, nj, nk, nt]) ! allocate a 4D real*8 Fortran array
+ h % free(dbmi4d)                                  ! free using metadata
 == The model interface to the IO server package ==
 
 == Configuring the server processes ==
