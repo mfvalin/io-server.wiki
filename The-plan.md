@@ -90,7 +90,9 @@ More details on that in [Implementation elements](#Implementation)
     - Allows to locally accumulate data from compute processes on their node
     - Lockless first-in first-out queue
 * **Memory arena**
-    - Allows to manage shared memory on a compute node. (keeps tabs on the circular buffer herd)
+    - Allows to manage shared memory on a compute node.
+    - Provides the local circular buffers
+    - Provides the memory heaps
 * **Distributed circular buffer**
     - Allows to transfer data to the IO server
     - MPI flavor of shared memory sibling
