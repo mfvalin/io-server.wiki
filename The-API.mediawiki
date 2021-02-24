@@ -26,14 +26,28 @@ accessing one of the IO server package heaps
 == The model (user) interface to the IO server package ==
  use io_server_mod
  type(server_file) :: f
- type(block_meta_f08) :: mymeta
- status = ioserver_init(model, modelio, allio, nodeio, serverio, nodecom, nio_node, app_class)
- character(len=*) : symbol, value
+
+ status = ioserver_init(model, modelio, allio, nodeio, serverio, nodecom, nio_node, app_class)  ! initialize server
+
  status = f % set_value(symbol, value)
- status = f % open('file_name_pattern')
- status = f % write(mymeta , , , , , )
- status = f % close()
- status = ioserver_finalize()
+   character(len=*), intent(IN) :: symbol
+   character(len=*), intent(IN) :: value
+
+ status = f % open('file_name_pattern')                 ! open a file
+
+ status = f % write(mydata ,area ,grid_in ,grid_out ,nvar, hmeta ,nv ,vmeta, nv )  ! write data
+   type(block_meta_f08), intent(IN) :: mydata           ! array descriptor from h % allocate
+   type(grid_area), intent(IN) :: area                  ! area in global space
+   integer, intent(IN) :: grid_in                       ! input grid code
+   integer, intent(IN) :: grid_out                      ! output grid code
+   integer, intent(IN) :: nvar                          ! number of variables in 4D array 
+   integer, intent(IN), dimension(nh,nvar) :: hmeta     ! horizontal metadata for data
+   integer, intent(IN) :: nh                            ! dimension of above for 1 variable
+   integer, intent(IN), dimension(nv, nlevels) :: vmeta ! vertical metadata 
+   integer, intent(IN) :: nv                            ! dimension of above for 1 level
+
+ status = f % close()                                   ! close output file
+ status = ioserver_finalize()                           ! terminate server
 
 == Configuring the IO server processes ==
 
