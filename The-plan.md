@@ -34,16 +34,45 @@ There will be 2 types of nodes, running 4 different types of processes:
 
 ## Communication details
 
+### Writing an entry to file
+(or layer? record? sheet? blob?)
+
+* Collective call
+* Initiated by all compute processes
+* Each compute process provides its entry:
+    * _Common metadata_ (same for all compute processes)
+        * Variable to write
+        * Grid type
+        * Size of data
+        * Other stuff? 
+    * _Individual metadata_ (unique to each process)
+        * Location on the grid
+        * Vertical grid info?
+        * Other stuff?
+    * The _data_ itself. Actually, a pointer to it, to avoid an additional copy operation
+    * A _tag_ is automatically added
+
+### The transfers
+
 In general, all data is transferred using a first in, first out (FIFO) queue,
 where each queue is only used by a single sender and a single receiver.
 These queues are implemented in a lockless fashion with circular buffers.
 More details on that in [Implementation elements](#Implementation)
 
+* Compute processes
+    * Put their entry in their individual queue, located in shared memory. The entry contains a pointer to the data.
+
 * Relay processes
-    * Will collect data in local circular buffers, located in shared memory
-    * 1 buffer for each compute process on the node
+    * Will collect data from local queues, located in shared memory
+    * 1 queue for each compute process on the node
     * Data exchanged directly through shared memory
         * Written in place by the compute processes, using the memory arena component and the heap manager
+    * For each queue:
+        * Read the entry
+        * Strip the common metadata
+        * Get data from the heap.
+        * Put in message buffer
+    * Once all entries are collected into the message buffer, send that buffer through MPI
 
     <img src="https://github.com/mfvalin/io-server/raw/main/doc/local_circular_buffers.svg"
          title="Shared memory circular buffers" width="600" />
@@ -113,7 +142,7 @@ More details on that in [Implementation elements](#Implementation)
   - When the data is there, reads it (no communication), then updates its local header with the new pointer (no communication).
   - Don't update the header version on the producer node, that node will do it itself when necessary
 
-# Shared memory heap
+### Shared memory heap
 
  <img src="https://github.com/mfvalin/io-server/raw/main/doc/shared_memory_heap.svg"
          title="Shared memory heap" width="600" />
