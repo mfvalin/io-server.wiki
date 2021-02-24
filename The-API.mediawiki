@@ -25,7 +25,7 @@ accessing one of the IO server package heaps
  h % free(dbmi4d)                                  ! free using metadata
 
 === The model (user) interface to the IO server package ===
- use model_io_server
+ include 'io-server/ioserver.inc'
  type(server_file) :: f
 
  ! initialize server
