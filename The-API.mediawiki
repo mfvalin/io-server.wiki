@@ -30,6 +30,14 @@ accessing one of the IO server package heaps
 
  ! initialize server
  status = ioserver_init(model, modelio, allio, nodeio, serverio, nodecom, nio_node, app_class)
+  integer, intent(OUT) :: model          ! communicator for compute PEs
+  integer, intent(OUT) :: modelio        ! communicator for compute and relay PEs
+  integer, intent(OUT) :: allio          ! communicator for relay and server PEs
+  integer, intent(OUT) :: nodeio         ! communicator for relay PEs on a node
+  integer, intent(OUT) :: serverio       ! communicator for server PEs
+  integer, intent(OUT) :: nodecom        ! communicator for server PEs on a node
+  integer, intent(IN)  :: nio_node       ! number of relay PEs per node
+  character(len=1)     :: app_class      ! 'M' for model/relay PE, 'S' for server, 'Z' for filler
 
  status = f % set_value(symbol, value)
    character(len=*), intent(IN) :: symbol
