@@ -33,7 +33,7 @@ accessing one of the IO server package heaps
  status = f % write(mymeta , , , , , )
  status = f % close()
 
-== Configuring the server processes ==
+== Configuring the IO server processes ==
 
 === The relay processes ===
 
