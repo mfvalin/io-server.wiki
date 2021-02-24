@@ -1,6 +1,6 @@
-= The API (proposed user view) =
+== The API (proposed user view) ==
 
-== The Shared Memory user interface ==
+=== The Shared Memory user interface ===
 declaring a heap
  use shmem_heap         ! acquire type definitions and associated procedures
  type(heap) :: h        ! a (shared) memory heap
@@ -24,7 +24,7 @@ accessing one of the IO server package heaps
  darray4d = 0.0_8                                  ! use darray4d
  h % free(dbmi4d)                                  ! free using metadata
 
-== The model (user) interface to the IO server package ==
+=== The model (user) interface to the IO server package ===
  use io_server_mod
  type(server_file) :: f
 
@@ -51,8 +51,8 @@ accessing one of the IO server package heaps
  status = f % close()                                   ! close output file
  status = ioserver_finalize()                           ! terminate server
 
-== Configuring the IO server processes ==
+=== Configuring the IO server processes ===
 
-=== The relay processes ===
+==== The relay processes ====
 
-=== The server processes ===
+==== The server processes ====
