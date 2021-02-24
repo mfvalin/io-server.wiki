@@ -24,7 +24,14 @@ accessing one of the IO server package heaps
  darray4d = 0.0_8                                  ! use darray4d
  h % free(dbmi4d)                                  ! free using metadata
 == The model interface to the IO server package ==
+ use io_server_mod
  type(server_file) :: f
+ type(block_meta_f08) :: mymeta
+ character(len=*) : symbol, value
+ status = f % set_value(symbol, value)
+ status = f % open('file_name_pattern')
+ status = f % write(mymeta , , , , , )
+ status = f % close()
 
 == Configuring the server processes ==
 
