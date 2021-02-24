@@ -156,4 +156,7 @@ More details on that in [Implementation elements](#Implementation)
   - Second and second-to-last are HEAD/TAIL markers, to provide a mechanism to verify the bounds of a block
   - The rest is the data
 
+### Communicators
 
+ <img src="https://github.com/mfvalin/io-server/raw/main/doc/communicators.svg"
+         title="Communicators" width="600" />
