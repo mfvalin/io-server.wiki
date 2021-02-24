@@ -27,11 +27,13 @@ accessing one of the IO server package heaps
  use io_server_mod
  type(server_file) :: f
  type(block_meta_f08) :: mymeta
+ status = ioserver_init(model, modelio, allio, nodeio, serverio, nodecom, nio_node, app_class)
  character(len=*) : symbol, value
  status = f % set_value(symbol, value)
  status = f % open('file_name_pattern')
  status = f % write(mymeta , , , , , )
  status = f % close()
+ status = ioserver_finalize()
 
 == Configuring the IO server processes ==
 
