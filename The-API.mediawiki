@@ -29,6 +29,7 @@ accessing one of the IO server package heaps
  type(server_file) :: f
 
  ! initialize server
+ ! return process "color" (MODEL_COLOR | RELAY_COLOR | SERVER_COLOR)
  status = ioserver_init(model, modelio, allio, nodeio, serverio, nodecom, nio_node, app_class)
   integer, intent(OUT) :: model          ! communicator for compute PEs
   integer, intent(OUT) :: modelio        ! communicator for compute and relay PEs
