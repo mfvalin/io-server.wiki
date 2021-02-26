@@ -30,7 +30,8 @@ accessing one of the IO server package heaps
 
  ! initialize server
  ! return process "color" (MODEL_COLOR | RELAY_COLOR | SERVER_COLOR)
- status = ioserver_init(model, modelio, allio, nodeio, serverio, nodecom, nio_node, app_class)
+ status = ioserver_init(model, modelio, allio, nodeio, serverio, nodecom, nio_node, app_class)  ! old call
+ status = ioserver_init(nio_node, app_class)                                                    ! new proposed call
   integer, intent(OUT) :: model          ! communicator for compute PEs
   integer, intent(OUT) :: modelio        ! communicator for compute and relay PEs
   integer, intent(OUT) :: allio          ! communicator for relay and server PEs
