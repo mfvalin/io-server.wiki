@@ -31,7 +31,7 @@ accessing one of the IO server package heaps
  ! initialize server
  ! return process "color" (MODEL_COLOR | RELAY_COLOR | SERVER_COLOR)
  status = ioserver_init(model, modelio, allio, nodeio, serverio, nodecom, nio_node, app_class)  ! old call
- status = ioserver_init(nio_node, app_class)                                                    ! new proposed call
+ status = ioserver_init(nio_node, app_class)                                           ! new proposed call
   integer, intent(OUT) :: model          ! communicator for compute PEs
   integer, intent(OUT) :: modelio        ! communicator for compute and relay PEs
   integer, intent(OUT) :: allio          ! communicator for relay and server PEs
@@ -58,7 +58,22 @@ accessing one of the IO server package heaps
 
  status = f % close()                                   ! close output file
  status = ioserver_finalize()                           ! terminate server
+=== Data serializing / deserializing (pickling) ===
+ complex metadata must be serialized before being passed to "write" to be carried transparently
+ the container (jar) is expected to be a large enough integer array
+ (terminology borrowed from Python serializing)
 
+ serializing example : 
+   type(metadata1) :: m1
+   type(metadata2), dimension(10) :: m2
+   integer, dimension(1000) :: jar
+   integer :: jarsize1, jarsize2
+   PICKLE_SCALAR(jar, 1, jarsize1, m1)           ! serialize m1 and store into jar(1:jarsize1-1)
+   PICKLE_ARRAY(jar, jarsize, jarsize2, m2(1:5)) ! add m2(1:5) into jar(jarsize1:jarsize2-1
+
+ deserializing example : 
+  UNPICKLE_SCALAR(jar, 1, jarsize1, m1)           ! store jar(1:jarsize1-1) into m1
+  UNPICKLE_ARRAY(jar, jarsize, jarsize2, m2(4:9)) ! store jar(jarsize1:jarsize2-1 into m2(4:9)
 === Configuring the IO server processes ===
 
 ==== The relay processes ====
