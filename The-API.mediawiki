@@ -69,12 +69,12 @@ accessing one of the IO server package heaps
    type(metadata2), dimension(10) :: m2
    integer, dimension(1000) :: jar
    integer :: jarsize1, jarsize2
-   PICKLE_SCALAR(jar, 1, jarsize1, m1)           ! serialize m1 and store into jar(1:jarsize1-1)
-   PICKLE_ARRAY(jar, jarsize, jarsize2, m2(1:5)) ! add m2(1:5) into jar(jarsize1:jarsize2-1
+   PICKLE_SCALAR(jar, 0, jarsize1, m1)           ! serialize m1 and store into jar(1:jarsize1)
+   PICKLE_ARRAY(jar, jarsize1, jarsize2, m2(1:5)) ! add m2(1:5) into jar(jarsize1+1:jarsize2)
 
  deserializing example : 
-  UNPICKLE_SCALAR(jar, 1, jarsize1, m1)           ! store jar(1:jarsize1-1) into m1
-  UNPICKLE_ARRAY(jar, jarsize, jarsize2, m2(4:9)) ! store jar(jarsize1:jarsize2-1 into m2(4:9)
+  UNPICKLE_SCALAR(jar, 0, jarsize1, m1)           ! store jar(1:jarsize1) into m1
+  UNPICKLE_ARRAY(jar, jarsize1, jarsize2, m2(4:9)) ! store jar(jarsize1+1:jarsize2 into m2(4:9)
 === Configuring the IO server processes ===
 
 ==== The relay processes ====
