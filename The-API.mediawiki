@@ -64,6 +64,7 @@ accessing one of the IO server package heaps
  (terminology borrowed from Python serializing)
 
  serializing example : 
+   #include <io-server/serialize.hf>
    type(metadata1) :: m1
    type(metadata2), dimension(10) :: m2
    integer, dimension(1000) :: jar
