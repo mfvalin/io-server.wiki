@@ -68,11 +68,14 @@ accessing one of the IO server package heaps
  
  the IO server will call the following model library supplied function
  use ioserver_functions
+ 
  function server_to_model_open(fd, name)
   integer, intent(IN), value :: fd                     ! file number
   character(len=*), intent(IN) :: name                 ! file name
+ 
  function server_to_model_close(fd)
   integer, intent(IN), value :: fd                     ! file number
+ 
  function server_to_model(fd, data , cmeta, grid_in, grid_out, nvar, meta, nm) result(status)
    integer, intent(IN), value :: fd                     ! file number
    type(C_PTR), intent(IN), value :: data               ! reassembled 2/3/4 D grid
