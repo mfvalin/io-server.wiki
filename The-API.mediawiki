@@ -47,6 +47,7 @@ accessing one of the IO server package heaps
    character(len=*), intent(IN) :: value
 
  status = f % open('file_name_pattern')                 ! open a file
+ ! file number and file name will be passed to server_to_model_open
 
  status = f % write(mydata , cmeta, area ,grid_in ,grid_out ,nvar, meta ,nm)  ! write data
    type(block_meta_f08), intent(IN) :: mydata           ! array descriptor from h % allocate
@@ -59,6 +60,8 @@ accessing one of the IO server package heaps
    integer, intent(IN) :: nm                            ! dimension of metadata
 
  status = f % close()                                   ! close output file
+ ! file number and file name will be passed to server_to_model_close
+ 
  status = ioserver_finalize()                           ! terminate server
 
 ==== IO server -> model utilities library ====
