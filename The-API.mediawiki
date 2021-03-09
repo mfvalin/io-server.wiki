@@ -25,6 +25,7 @@ accessing one of the IO server package heaps
  h % free(dbmi4d)                                  ! free using metadata
 
 === The model (user) interface to the IO server package ===
+==== model -> IO server ====
  use ioserver_functions
  type(server_file) :: f
 
@@ -58,6 +59,19 @@ accessing one of the IO server package heaps
 
  status = f % close()                                   ! close output file
  status = ioserver_finalize()                           ! terminate server
+
+==== IO server -> model utilities library ====
+ 
+ the IO server will call the following model library supplied function
+ function server_to_model(data , grid_in ,grid_out ,nvar, meta ,nm) result(status)
+   type(C_PTR), intent(IN), value :: data               ! reassembled 2/3/4 D grid
+   type(cmeta), intent(IN) :: cmeta                     ! compression related metadata
+   integer, intent(IN) :: grid_in                       ! input grid code
+   integer, intent(IN) :: grid_out                      ! output grid code
+   integer, intent(IN) :: nvar                          ! number of variables in 4D array 
+   integer, intent(IN), dimension(nm) :: meta           ! metadata associated with data (carried blindly, see pickling)
+   integer, intent(IN) :: nm                            ! dimension of metadata
+ 
 === Data serializing / deserializing (pickling) ===
  complex metadata must be serialized before being passed to "write" to be carried transparently
  the container (jar) is expected to be a large enough integer array
