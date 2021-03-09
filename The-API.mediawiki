@@ -48,8 +48,9 @@ accessing one of the IO server package heaps
 
  status = f % open('file_name_pattern')                 ! open a file
 
- status = f % write(mydata ,area ,grid_in ,grid_out ,nvar, meta ,nm)  ! write data
+ status = f % write(mydata , cmeta, area ,grid_in ,grid_out ,nvar, meta ,nm)  ! write data
    type(block_meta_f08), intent(IN) :: mydata           ! array descriptor from h % allocate
+   type(cmeta), intent(IN) :: cmeta                     ! compression related metadata
    type(grid_area), intent(IN) :: area                  ! area in global space
    integer, intent(IN) :: grid_in                       ! input grid code
    integer, intent(IN) :: grid_out                      ! output grid code
