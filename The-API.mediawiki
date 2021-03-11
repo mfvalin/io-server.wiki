@@ -104,6 +104,8 @@ accessing one of the IO server package heaps
   UNPICKLE_SCALAR(jar, 0, jarsize1, m1)           ! store jar(1:jarsize1) into m1
   UNPICKLE_ARRAY(jar, jarsize1, jarsize2, m2(4:9)) ! store jar(jarsize1+1:jarsize2 into m2(4:9)
 === Configuring the IO server processes ===
+ export IO_SERVER_CONFIG='CTRLMEM = n0, RELAYMEM = n1, REMOTEMEM = n2, SERVERMEM = n3, MHEAP = n4, MCIO = n5,n6'
+ n0, n1, n2, n3, ... in MegaBytes
 
 ==== The relay processes ====
 
