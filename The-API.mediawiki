@@ -3,8 +3,8 @@
 === The Shared Memory user interface ===
 declaring a heap
  use shmem_heap         ! acquire type definitions and associated procedures
- type(heap) :: h        ! a (shared) memory heap
-accessing one of the IO server package heaps
+ type(heap) :: h        ! a (shared) memory heap (by default the "process default heap")
+accessing one of the IO server package heaps (optional)
  integer :: n, status            ! n expected to be 0
  status = io_server_heap(h, n)   ! return 0 if O.K., error code otherwise
 (de)allocating memory blocks on a heap   (not expected in model code)
