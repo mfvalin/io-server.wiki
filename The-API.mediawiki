@@ -13,6 +13,7 @@ accessing one of the IO server package heaps (optional)
  block = h % alloc(nbytes)
  status = h % free(block)
 (de)allocating Fortran arrays on a heap (expected in model code)
+ 
  use shmem_heap         ! acquire type definitions and associated procedures
  type(heap) :: h        ! a (shared) memory heap (by default the "process default heap")
  integer(kind=4), dimension(:,:),  pointer :: iarray2d
