@@ -48,13 +48,12 @@ accessing one of the IO server package heaps (optional)
  status = f % open('file_name_pattern')                 ! open a file
  ! file number and file name will be passed to server_to_model_open
  
- status = f % write(mydata , cmeta, area ,grid_in ,grid_out ,nvar, meta ,nm)  ! write data
+ status = f % write(mydata , cmeta, area ,grid_in ,grid_out , meta ,nm)  ! write data
    type(block_meta_f08), intent(IN) :: mydata           ! array descriptor from h % allocate
    type(cmeta), intent(IN) :: cmeta                     ! compression related metadata
-   type(grid_area), intent(IN) :: area                  ! area in global space
+   type(subgrid), intent(IN) :: area                    ! area in global space
    integer, intent(IN) :: grid_in                       ! input grid code
    integer, intent(IN) :: grid_out                      ! output grid code
-   integer, intent(IN) :: nvar                          ! number of variables in 4D array 
    integer, intent(IN), dimension(nm) :: meta           ! metadata associated with data (carried blindly, see pickling)
    integer, intent(IN) :: nm                            ! dimension of metadata
  
