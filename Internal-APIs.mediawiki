@@ -1,17 +1,51 @@
 = Internal APIs =
-== heap manager ==
-declaring a heap
+
+== Heap manager ==
+* Declaring a heap
  use shmem_heap         ! acquire type definitions and associated procedures
  type(heap) :: h        ! a (shared) memory heap
-creating a heap
+* Creating a heap
  type(C_PTR) :: p, addr
  p = h % create(addr, heap_size)  ! addr must point to a valid memory address
-acquiring an already created heap  (normally done only by the io server package)
+* Acquiring an already created heap  (normally done only by the io server package)
  type(C_PTR) :: p, addr
  p = h % clone(addr)        ! addr must be the address of a valid heap
-allocating memory blocks on a heap
+* Allocating memory blocks on a heap
  type(C_PTR) :: block
  integer(C_SIZE_T) :: nbytes
  block = h % alloc(nbytes)
-== local circular buffer ==
-== remote circular buffer (DCB) ==
+
+== Local circular buffer (CB) ==
+* Declaring a CB
+  use circular_buffer_module
+  type(circular_buffer) :: cb
+
+* Creating a CB
+  
+  success = cb % create(num_elements)                      ! From nothing
+  success = cb % create(memory_ptr, num_elements)          ! From supplied memory
+  success = cb % create(memory_ptr_that_already_has_a_cb)  ! Initialize from existing CB (in shared memory, for example)
+  success = cb % delete()                                  ! Delete the buffer when done
+
+* Read/write data to the CB
+
+  n = cb % atomic_put(data_to_send, num_elements, .true.)   ! Put data in the buffer
+  n = cb % atomic_get(extracted_data, num_elements, .true.) ! Extract data from the buffer
+  n = cb % peek(read_data, num_elements)                    ! Look at the data without changing anything
+  n = cb % atomic_put(data_to_put, num_elements, .false.)   ! Put data in the buffer *without* making it accessible for reading
+  n = cb % atomic_get(read_data, num_elements, .false.)     ! Read data from the buffer *without* releasing the space
+
+* Query the buffer
+
+
+  max_num_elements = cb % get_capacity()     ! How much it can contain
+  num_elements     = cb % get_num_elements() ! How much it currently contains
+  num_spaces       = cb % get_num_spaces()   ! How much available space there is
+  is_valid         = cb % is_valid()         ! Check whether the buffer is usable
+
+* Debugging help
+
+  call cb % print_stats(id, .true./.false.)  ! Print usage and performance stats
+  call cb % print_header()                   ! Print buffer metadata
+
+== Remote circular buffer (DCB) ==
