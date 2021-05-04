@@ -30,6 +30,28 @@ accessing one of the IO server package heaps (optional)
  darray4d = 0.0_8                                  ! do something with darray4d
  h % free(dbmi4d)                                  ! free using metadata
 
+=== The data serializer (supersedes pickling) ===
+creating a serializing container
+ #include <serializer.hf>
+ use data_serialize
+ JAR_DECLARE(my_jar)               ! declaration of a serializing container
+ integer :: ok
+ . . . .
+ ok = JAR_CREATE(my_jar, 4096)     ! this container can hold of to 4096 32 bit items
+
+adding data to a container
+ type(some_type) :: scalar
+ type(some_other_type), dimension(nnn) :: array
+ integer :: n
+ . . . .
+ n = JAR_PUT_SINGLE(my_jar, scalar)           ! put scalar into container
+ n = JAR_PUT_MULTI(my_jar, array(start:end))  ! put array(start:end) into container
+retrieving data froma container
+ type(some_type) :: scalar2
+ type(some_other_type), dimension(nnn) :: array2
+ n = JAR_GET_SINGLE(my_jar, scalar2)          ! populate scalar2 from container
+ n = JAR_GET_MULTI(my_jar,array2(start2:end2))  ! populate array2(start2:end2) from container
+ ! end2 - start2 must be equal to end - start
 === The model (user) interface to the IO server package ===
 ==== model -> IO server ====
  use ioserver_functions
@@ -48,21 +70,21 @@ accessing one of the IO server package heaps (optional)
  status = f % open('file_name_pattern')                 ! open a file
  ! file number and file name will be passed to server_to_model_open
  
- status = f % write(mydata , cmeta, area ,grid_in ,grid_out , meta ,nm)  ! write data
-   type(block_meta_f08), intent(IN) :: mydata           ! array descriptor from h % allocate
-   type(cmeta), intent(IN) :: cmeta                     ! compression related metadata
+ status = f % write(mydata , cmeta, area ,grid_in ,grid_out , meta)  ! write data
+   type(block_meta), intent(IN) :: mydata               ! array descriptor from h % allocate
+   type(jar), intent(IN) :: cmeta                       ! compression related metadata in serializing container
    type(subgrid), intent(IN) :: area                    ! area in global space
    integer, intent(IN) :: grid_in                       ! input grid code
    integer, intent(IN) :: grid_out                      ! output grid code
-   integer, intent(IN), dimension(nm) :: meta           ! metadata associated with data (carried blindly, see pickling)
-   integer, intent(IN) :: nm                            ! dimension of metadata
+   type(jar), intent(IN) :: meta                        ! metadata associated with data
+                                                        ! (carried blindly in serializing container)
  
  status = f % close()                                   ! close output file
  ! file number will be passed to server_to_model_close
  
  status = ioserver_finalize()                           ! terminate server
 
-==== IO server -> model utilities library ====
+==== IO server -> model utilities library (tentavive) ====
  
  the IO server will call the following model library supplied function
  use ioserver_functions
@@ -74,17 +96,18 @@ accessing one of the IO server package heaps (optional)
  function server_to_model_close(fd)
   integer, intent(IN), value :: fd                     ! file number
  
- function server_to_model(fd, data , cmeta, grid_in, grid_out, nvar, meta, nm) result(status)
+ function server_to_model_data(fd, data , cmeta, grid_in, grid_out, ni, nj, nk, nvar, meta) result(status)
    integer, intent(IN), value :: fd                     ! file number
    type(C_PTR), intent(IN), value :: data               ! reassembled 2/3/4 D grid
-   type(cmeta), intent(IN) :: cmeta                     ! compression related metadata
-   integer, intent(IN) :: grid_in                       ! input grid code
-   integer, intent(IN) :: grid_out                      ! output grid code
-   integer, intent(IN) :: nvar                          ! number of variables in 4D array 
-   integer, intent(IN), dimension(nm) :: meta           ! metadata associated with data (carried blindly, see pickling)
-   integer, intent(IN) :: nm                            ! dimension of metadata
+   type(jar), intent(IN) :: cmeta                       ! compression related metadata in serializing container
+   integer, intent(IN), value :: grid_in                ! input grid code
+   integer, intent(IN), value :: grid_out               ! output grid code
+   integer, intent(IN), value :: ni, nj, nk             ! data array dimensions
+   integer, intent(IN), value :: nvar                   ! number of variables in 4D array 
+   type(jar), intent(IN) :: meta                        ! metadata associated with data
+                                                        ! (carried blindly) in serializing container)
  
-=== Data serializing / deserializing (pickling) ===
+=== Data serializing / deserializing (pickling) (superseded by serializing containers) ===
  complex metadata must be serialized before being passed to "write" to be carried transparently
  the container (jar) is expected to be a large enough integer array
  (terminology borrowed from Python serializing)
