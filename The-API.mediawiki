@@ -46,7 +46,7 @@ adding data to a container
  . . . .
  n = JAR_PUT_SINGLE(my_jar, scalar)           ! put scalar into container
  n = JAR_PUT_MULTI(my_jar, array(start:end))  ! put array(start:end) into container
-retrieving data froma container
+retrieving data from a container
  type(some_type) :: scalar2
  type(some_other_type), dimension(nnn) :: array2
  n = JAR_GET_SINGLE(my_jar, scalar2)          ! populate scalar2 from container
