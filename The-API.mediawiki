@@ -84,7 +84,7 @@ retrieving data from a container
  
  status = ioserver_finalize()                           ! terminate server
 
-==== IO server -> model utilities library (tentavive) ====
+==== IO server -> model utilities library (tentative) ====
  
  the IO server will call the following model library supplied function
  use ioserver_functions
