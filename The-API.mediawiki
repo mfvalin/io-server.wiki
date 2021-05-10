@@ -70,13 +70,13 @@ retrieving data from a container
  status = f % open('file_name_pattern')                 ! open a file
  ! file number and file name will be passed to server_to_model_open
  
- status = f % write(mydata , cmeta, area ,grid_in ,grid_out , meta)  ! write data
+ status = f % write(mydata , area ,grid_in ,grid_out , cprs, meta)  ! write data
    type(block_meta), intent(IN) :: mydata               ! array descriptor from h % allocate
-   type(jar), intent(IN) :: cmeta                       ! compression related metadata in serializing container
    type(subgrid), intent(IN) :: area                    ! area in global space
    integer, intent(IN) :: grid_in                       ! input grid code
    integer, intent(IN) :: grid_out                      ! output grid code
-   type(jar), intent(IN) :: meta                        ! metadata associated with data
+   type(cmeta), intent(IN), optional :: cprs            ! compression related metadata
+   type(jar), intent(IN), optional :: meta              ! metadata associated with data
                                                         ! (carried blindly in serializing container)
  
  status = f % close()                                   ! close output file
