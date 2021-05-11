@@ -28,6 +28,8 @@ when using something like <br>b = transfer( A , b )<br>it can be unhealthy not t
 
 b = transfer( fn(x,y,...) , b ) <br>can lead to silently generated incorrect code (if unlucky) or a compiler crash (if lucky)
 
+N.B. the same behavior has been observed when transfer(a,b) is used as a function/subroutine argument (same workaround)
+
 #### Workaround
 
 temp = fn(x,y,...)<br>
