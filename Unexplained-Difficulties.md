@@ -22,3 +22,13 @@ However, on some of our systems, remotely accessing that window through any proc
 #### Solution
 We just allocate the memory directly with calls to `shmget` and `shmat`, which is less portable but has the benefit of actually working. We send the ID of the allocated shared memory to other server processes by broadcasting it with MPI, and can successfully use that as the window data.
 
+### Using the Fortran transfer intrinsic
+
+when using something like <br>b = transfer( A , b )<br>it can be unhealthy not to have a variable in A
+
+b = transfer( fn(x,y,...) , b ) <br>can lead to silently generated incorrect code (if unlucky) or a compiler crash (if lucky)
+
+#### Workaround
+
+temp = fn(x,y,...)<br>
+b = transfer( temp, b )
