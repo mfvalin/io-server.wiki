@@ -20,7 +20,7 @@ For a while, we used the MPI-supplied function `MPI_Win_allocate_shared` to allo
 However, on some of our systems, remotely accessing that window through any process other than process 0 results in a bus error. This error occurs even if a process other than 0 actually did the memory allocation.
 
 #### Solution
-We just allocate the memory directly with calls to `shmget` and `shmat`, which is less portable but has the benefit of actually working. We send the ID of the allocated shared memory to other server processes by broadcasting it with MPI, and can successfully use that as the window data.
+We just allocate the memory directly with calls to `shmget` and `shmat`, which is less portable but has the benefit of actually working correctly on linux systems. We send the ID of the allocated shared memory to other server processes by broadcasting it with MPI, and can successfully use that as the window data. The vulnerability window is quite narrow, as a call to mark the block for deletion is performed immediately after the allocating process attached the memory segment (this works on Linux systems).
 
 ### Using the Fortran transfer intrinsic
 
