@@ -9,8 +9,11 @@ We tested various parameters that can be tuned using the IO-server structure of 
 - Shared vs exclusive locks on the MPI window
 - Whether to use the MPI_MODE_NOCHECK assert when locking the window
 
-_These results are valid for Banting only_
 
+The results:
 - A single relay, single channel can reach close to the maximum bandwidth for messages over 1MB in size
 
+### Disk write bandwidth
+
+- We seem to reach the maximum write speed at around 4 processes. Adding more concurrent processes only bring marginal improvement (if any).
 
