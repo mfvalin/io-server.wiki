@@ -15,5 +15,5 @@ The results:
 
 ### Disk write bandwidth
 
-- We seem to reach the maximum write speed at around 4 processes. Adding more concurrent processes only bring marginal improvement (if any).
+- We seem to reach the maximum write speed at around 4 processes. Adding more concurrent processes only brings marginal improvement (if any).
 
