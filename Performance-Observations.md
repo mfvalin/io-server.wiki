@@ -11,7 +11,13 @@ We tested various parameters that can be tuned using the IO-server structure of 
 
 
 The results:
+
+[MPI bandwidth results](https://github.com/mfvalin/io-server/raw/main/doc/mpi_bandwidth_results.txt)
+
 - A single relay, single channel can reach close to the maximum bandwidth for messages over 1MB in size
+- Messages of size 2kB or less can reach about half the maximum bandwidth, no matter how many relays and channels
+- When less than ~50 relays are transmitting data, the MPI_MODE_NOCHECK makes transmitting small(ish) messages much faster. Shared locks on MPI windows also clearly improve transmission speed for these messages, although to a lesser extent
+- On large loads (200+ relays), the only circumstances where we can reach close to the maximum bandwidth is with large messages, exclusive locks and _no assert_.
 
 ### Disk write bandwidth
 
