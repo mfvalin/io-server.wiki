@@ -21,5 +21,8 @@ The results:
 
 ### Disk write bandwidth
 
-- We seem to reach the maximum write speed at around 4 processes. Adding more concurrent processes only brings marginal improvement (if any).
+[Disk bandwidth results](https://github.com/mfvalin/io-server/raw/main/doc/disk_bandwidth_results.txt)
+
+- For small write buffers (4kB), more concurrent processes always makes it faster
+- For bigger buffers, we seem to reach the maximum write speed at around 4 processes. Adding more concurrent processes only brings marginal improvement (if any).
 
