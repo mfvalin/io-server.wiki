@@ -73,8 +73,8 @@ retrieving data from a container
  status = f % write(mydata , area ,grid_in ,grid_out , cprs, meta)  ! write data
    type(block_meta), intent(IN) :: mydata               ! array descriptor from h % allocate
    type(subgrid), intent(IN) :: area                    ! area in global space
-   integer, intent(IN) :: grid_in                       ! input grid code
-   integer, intent(IN) :: grid_out                      ! output grid code
+   type(grid), intent(IN) :: grid_in                    ! input grid code
+   type(grid), intent(IN) :: grid_out                   ! output grid code
    type(cmeta), intent(IN), optional :: cprs            ! compression related metadata
    type(jar), intent(IN), optional :: meta              ! metadata associated with data
                                                         ! (carried blindly in serializing container)
