@@ -1,11 +1,8 @@
 Welcome to the io-server wiki!
 
-Here's what we are trying to do: [[The plan]]
-
-Here's what using it will look like in a model: [[The API]]
-
-Internal APIs: [[Internal APIs]]
-
-Some difficulties we encountered that might be of interest: [[Unexplained Difficulties]]
-
-Some observations based on the results of our benchmarks: [[Performance observations]]
+- [[The plan]]. What we are trying to do.
+- [[The API]]. How this library will be used in a model.
+- [[Internal APIs]].
+- [[Memory layout on the different nodes]]. How memory is distributed/used by the various processes on a node.
+- [[Unexplained Difficulties]]. Some difficulties we encountered that might be of interest.
+- [[Performance observations]]. Some observations based on the results of our benchmarks.
