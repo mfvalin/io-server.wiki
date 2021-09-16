@@ -34,3 +34,13 @@ N.B. the same behavior has been observed when transfer(a,b) is used as a functio
 
 temp = fn(x,y,...)<br>
 b = transfer( temp, b )
+
+### Using the Fortran C_LOC intrinsic
+
+some compilers do not behave in a sane manner when C_LOC(whatever) is used as a procedure argument
+
+#### Workaround
+
+type(C_PTR) :: temp
+temp = C_LOC(whatever)
+call procedure(temp)
