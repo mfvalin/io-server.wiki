@@ -41,6 +41,6 @@ some compilers do not behave in a sane manner when C_LOC(whatever) is used as a 
 
 #### Workaround
 
-type(C_PTR) :: temp
-temp = C_LOC(whatever)
+type(C_PTR) :: temp<br>
+temp = C_LOC(whatever)<br>
 call procedure(temp)
