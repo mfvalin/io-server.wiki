@@ -22,30 +22,42 @@
 
 * Creating a CB
   
-  success = cb % create(num_elements)                      ! From nothing
-  success = cb % create(memory_ptr, num_elements)          ! From supplied memory
+  success = cb % create(num_bytes)                         ! From nothing
+  success = cb % create(memory_ptr, num_bytes)             ! From supplied memory
   success = cb % create(memory_ptr_that_already_has_a_cb)  ! Initialize from existing CB (in shared memory, for example)
   success = cb % delete()                                  ! Delete the buffer when done
 
 * Read/write data to the CB
 
-  n = cb % atomic_put(data_to_send, num_elements, .true.)   ! Put data in the buffer
-  n = cb % atomic_get(extracted_data, num_elements, .true.) ! Extract data from the buffer
-  n = cb % peek(read_data, num_elements)                    ! Look at the data without changing anything
-  n = cb % atomic_put(data_to_put, num_elements, .false.)   ! Put data in the buffer *without* making it accessible for reading
-  n = cb % atomic_get(read_data, num_elements, .false.)     ! Read data from the buffer *without* releasing the space
+  success = cb % atomic_put(data_to_send, num_elements, element_type, .true.)   ! Put data in the buffer
+  success = cb % atomic_get(extracted_data, num_elements, element_type, .true.) ! Extract data from the buffer
+  success = cb % peek(read_data, num_elements, element_type)                    ! Look at the data without changing anything
+  success = cb % atomic_put(data_to_put, num_elements, element_type, .false.)   ! Put data in the buffer *without* making it accessible for reading
+  success = cb % atomic_get(read_data, num_elements, element_type, .false.)     ! Read data from the buffer *without* releasing the space
 
 * Query the buffer
 
-
-  max_num_elements = cb % get_capacity()     ! How much it can contain
-  num_elements     = cb % get_num_elements() ! How much it currently contains
-  num_spaces       = cb % get_num_spaces()   ! How much available space there is
+  max_num_elements = cb % get_capacity(element_type)     ! How much it can contain
+  num_elements     = cb % get_num_elements(element_type) ! How much it currently contains
+  num_spaces       = cb % get_num_spaces(element_type)   ! How much available space there is
+  num_elements     = cb % get_capacity(element_type)     ! How many elements can fit in total
   is_valid         = cb % is_valid()         ! Check whether the buffer is usable
 
 * Debugging help
 
   call cb % print_stats(id, .true./.false.)  ! Print usage and performance stats
   call cb % print_header()                   ! Print buffer metadata
+
+* C interface
+
+Similar to Fortran, but all sizes are in bytes
+
+  cb = CB_create_bytes(num_bytes) 
+
+  result = CB_put(cb, src_data,  num_bytes, operation)    ! Can commit the data now to make it available immediately, or can wait
+  result = CB_get(cb, dest_data, num_bytes, operation)    ! Can simply peek, get the data without emptying the buffer, or completely extract it
+
+  num_bytes = CB_get_available_space_bytes(cb)            ! How many bytes can still fit
+  num_bytes = CB_get_available_data_bytes(cb)             ! How many bytes are stored
 
 == Remote circular buffer (DCB) ==
