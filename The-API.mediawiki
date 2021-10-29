@@ -54,22 +54,18 @@ retrieving data from a container
  ! end2 - start2 must be equal to end - start
 === The model (user) interface to the IO server package ===
 ==== model -> IO server ====
- use ioserver_functions
- type(server_file) :: f
- 
- ! initialize server
- ! return process "color" (MODEL_COLOR | RELAY_COLOR | SERVER_COLOR)
- status = ioserver_init(nio_node, app_class)                                           ! new proposed call
-   integer, intent(IN)  :: nio_node       ! number of relay PEs per node
-   character(len=1)     :: app_class      ! 'M' for model/relay PE, 'S' for server, 'Z' for filler
- 
- status = f % set_value(symbol, value)
-   character(len=*), intent(IN) :: symbol
-   character(len=*), intent(IN) :: value
- 
- status = f % open('file_name_pattern')                 ! open a file
- ! file number and file name will be passed to server_to_model_open
- 
+
+ use ioserver_[something]
+ type(ioserver_context) :: context
+ type(ioserver_file)    :: f
+
+ ! Must first initialize the IO-server library
+ ! return .true. for success, .false. for failure
+ status = context % init(num_relays_per_node, process_type)   ! Process type can be model, input-server, output-server, comm channel
+
+ f = context % open('file_name_pattern')                            ! Open a file 
+
+ status = f % set_value(symbol, value)                              ! Set the value of a symbol
  status = f % write(mydata , area ,grid_in ,grid_out , cprs, meta)  ! write data
    type(block_meta), intent(IN) :: mydata               ! array descriptor from h % allocate
    type(subgrid), intent(IN) :: area                    ! area in global space
@@ -78,41 +74,15 @@ retrieving data from a container
    type(cmeta), intent(IN), optional :: cprs            ! compression related metadata
    type(jar), intent(IN), optional :: meta              ! metadata associated with data
                                                         ! (carried blindly in serializing container)
- 
- status = f % close()                                   ! close output file
- ! file number will be passed to server_to_model_close
- 
- status = ioserver_finalize()                           ! terminate server
 
-==== IO server -> model utilities library (tentative) ====
- 
- the IO server will call the following model library supplied function
- use ioserver_functions
- 
- function server_to_model_open(fd, name)
-  integer, intent(IN), value :: fd                     ! file number
-  character(len=*), intent(IN) :: name                 ! file name
- 
- function server_to_model_close(fd)
-  integer, intent(IN), value :: fd                     ! file number
- 
- function server_to_model_data(fd, data , cmeta, grid_in, grid_out, ni, nj, nk, nvar, meta) result(status)
-   integer, intent(IN), value :: fd                     ! file number
-   type(C_PTR), intent(IN), value :: data               ! reassembled 2/3/4 D grid
-   type(jar), intent(IN) :: cmeta                       ! compression related metadata in serializing container
-   integer, intent(IN), value :: grid_in                ! input grid code
-   integer, intent(IN), value :: grid_out               ! output grid code
-   integer, intent(IN), value :: ni, nj, nk             ! data array dimensions
-   integer, intent(IN), value :: nvar                   ! number of variables in 4D array 
-   type(jar), intent(IN) :: meta                        ! metadata associated with data
-                                                        ! (carried blindly) in serializing container)
+ status = f % close()                                   ! Close output file
+ call context % finalize()                              ! Terminate server library (will close any open file)
+
  
 === Data serializing / deserializing (pickling) (superseded by serializing containers) ===
- complex metadata must be serialized before being passed to "write" to be carried transparently
- the container (jar) is expected to be a large enough integer array
- (terminology borrowed from Python serializing)
+Complex metadata must be serialized before being passed to "write" to be carried transparently the container (jar) is expected to be a large enough integer array (terminology borrowed from Python serializing)
 
- serializing example : 
+Serializing example : 
    #include <io-server/serialize.hf>
    type(metadata1) :: m1
    type(metadata2), dimension(10) :: m2
@@ -121,7 +91,7 @@ retrieving data from a container
    PICKLE_SCALAR(jar, 0, jarsize1, m1)           ! serialize m1 and store into jar(1:jarsize1)
    PICKLE_ARRAY(jar, jarsize1, jarsize2, m2(1:5)) ! add m2(1:5) into jar(jarsize1+1:jarsize2)
 
- deserializing example : 
+Deserializing example : 
   UNPICKLE_SCALAR(jar, 0, jarsize1, m1)           ! store jar(1:jarsize1) into m1
   UNPICKLE_ARRAY(jar, jarsize1, jarsize2, m2(4:9)) ! store jar(jarsize1+1:jarsize2 into m2(4:9)
 === Configuring the IO server processes (work in progress)===
