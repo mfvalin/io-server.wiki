@@ -47,9 +47,16 @@ Since the server needs a bit more information to assemble the grid, the content 
 - **Jar metadata** (optional).
 - **The data itself** (for relay-server communication only). This data is not directly included in model-relay communications, since the relay can simply read it directly from the node's shared memory. This avoids a bit of copy and MPI transmission.
 
-## Relay process
-**TODO**
-Does a tiny bit of processing to pass model message all the way to the server
+## Relay process (server-bound data)
+Each relay process mostly goes through the CBs from all model processes it manages and passes the content along. There are some additional steps in some cases.
+- For all commands, the message header, content and cap is just stored in a larger buffer to pack a bunch of messages together before sending them to the server (we want larger, less-frequent MPI communications).
+- For data messages, the message header is put into the larger buffer, then the data is retrieved from the corresponding shared memory heap and copied into the buffer.
+  - Gotta also put metadata, before the data (not implemented yet)
+- During any of these steps, if the larger buffer becomes full, it is sent to the server and emptied before moving on.
 
-## Server process
-**TODO**
+## Server process (server-bound data)
+Each server process loops through the CB instances it manages within the DCB and processes any message found in them.
+- It processes messages individually, not as an entire batch from a relay
+- For _command_ messages, it does the corresponding action (see [Commands](#Commands))
+- For _data_ messages, it puts the given data into the corresponding data assembly line, within the file associated with the message. If there is no corresponding assembly line yet, it creates it.
+- At every loop iteration, checks whether the files this process is responsible for contain a completed assembly line. If so, write that line to disk. Only writes lines according to their tag order (it shouldn't be possible to complete a line with a higher tag before one with a lower tag in any case...)
