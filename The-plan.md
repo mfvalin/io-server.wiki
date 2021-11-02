@@ -134,6 +134,22 @@ More details on that in [Implementation elements](#Implementation)
     - _Data is processed by a single process, possibly using multiple threads_
       * _**This step is complicated and needs to be discussed**_
 
+* **Relay loop**
+  1. Constantly go through circular buffers from model processes on that node
+  2. Gather messages from CBs into a larger buffer
+  3. If needed get data from the heap (from the pointer given in the message) and put it in the buffer
+  3. _Gather other metadata (compression, processing)_
+  3. When full, send the buffer to the server through the DCB
+
+* **Server loop**
+  1. Constantly go through the buffers in the DCB
+  2. Gather each message and process them
+    - Open files
+    - _Assemble grid data_ (partially done)
+    - _Process grid data_
+    - Close files
+  3. Check for any completed and processes set of grid data. Write them to the corresponding file
+
 * **Model input**
     - TBD
 
