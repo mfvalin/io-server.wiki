@@ -84,23 +84,59 @@ More details on that in [Implementation elements](#Implementation)
     
 ## Implementation elements
 
-* **MPI instrumentation** (separate project)
-    - The mpi-tools library intercepts every MPI calls and collects timing and data transfer statistics.
+### Data structures
+
 * **Shared memory circular buffer**
     - Allows to locally accumulate data from compute processes on their node
     - Lockless first-in first-out queue
 * **Memory arena**
-    - Allows to manage shared memory on a compute node.
-    - Provides the local circular buffers
-    - Provides the memory heaps
+    - Allows to manage shared memory on an MPI node.
+    - Provides the local circular buffers on compute nodes
+    - Provides the memory heaps on compute nodes
 * **Distributed circular buffer**
-    - Allows to transfer data to the IO server
+    - Allows to transfer data to/from the IO server
     - MPI flavor of shared memory sibling
 * **Simple Heap Manager**
     - Allows to manage output memory blocks by the model processes (a heap would normally be a memory block from the memory arena)
-* **Communication protocol(s)**
-    - Define how (in what format) data is exchanged between processes on a node and between nodes
-    - Determine how buffers are updated
+    - Allows multiple processes on the server to reassemble grid data received in chunks from compute processes
+* **Jar/serializer**
+    - Allows to put any kind of data into it, to be retrieved as an array or pointer
+    - Can gather multiple data types into a single array to be transmitted via circular buffers
+* **Model file**
+    - IO server interface that is exposed to the Model
+    - Allows model processes to open file, write data to it and close it (through requests sent through the circular buffers)
+    - _When writing, allows to specify how to process the data once on the server_
+* **Server file**
+    - Provides a handle to the actual file written on disk
+    - _Provides a (shared) space where server processes can assemble grid data_
+* **Multi-process thread pool?**
+    - _Shared object that allows to "reserve" threads (CPUs) for processing data_
+
+### Other elements
+
+* **MPI instrumentation** (separate project)
+    - The mpi-tools library intercepts every MPI calls and collects timing and data transfer statistics.
+
+* **[[Communication protocols]]**
+    - Define how information (data or commands) is exchanged between processes on a node and between nodes
+      * What commands can be sent
+      * How to specify what to do with each message
+    - _Define how model data is structured, how it must be processed_
+
+* **IO server structure setup** (initialization)
+    - Create all needed MPI communicators
+    - Allocate shared memory segments according to node type
+    - Create data structures (shared or not)
+
+* **File/output data management**
+    - 1 server process can actually create/write/close each file
+    - Data is received by all server processes, must be reassembled so that one process can write it
+    - _Data is processed by a single process, possibly using multiple threads_
+      * _**This step is complicated and needs to be discussed**_
+
+* **Model input**
+    - TBD
+
 
 ### Circular buffer
 
@@ -122,11 +158,12 @@ More details on that in [Implementation elements](#Implementation)
 
 ### Distributed circular buffer
 
-- Stored in a shared memory area on the IO server. Directly accessible (for data extraction) by the consumer processes on that node, and remotely accessible (for data insertion) through 1-sided MPI calls by the producer processes. Each producer process is associated with a single instance of a (remotely located) circular buffer and will only insert data into that one.
+- Stored in a shared memory area on the IO server. Directly accessible (for data extraction) by the server processes on that node, and remotely accessible (for data insertion/extraction) through 1-sided MPI calls by the client processes. Each client process is associated with a single instance of a (remotely located) circular buffer and will only insert data into (or extract from) that one.
 
   <img src="https://github.com/mfvalin/io-server/raw/main/doc/distributed_circular_buffers.svg"
          title="Distributed circular buffers" width="800" />
 
+- There are server-bound buffer (for data output) and client-bound buffers (for data input). For both types of buffers, their data content is stored on the server. For server-bound buffer, MPI communication occurs when inserting data; for client-bound buffers, communication occurs when extracting data.
 - Uses almost the same protocol to produce/consume as the local circular buffer. However, since communication is more expensive, we want to minimize the number of MPI API calls that require synchronization. More specifically, *only the producer will perform data transfers between the two nodes*. This means that the consumer node will always be passive with respect to these data transfers.
 - We will choose a buffer size such that the producer should not have to wait to insert anything. If we get to a point where it does have to wait, we have other issues to deal with first.
 - While the buffer set itself is only located on the consumer node, each producer holds a copy of its buffer instance header (mainly pointers to start and end of data).
@@ -143,7 +180,7 @@ More details on that in [Implementation elements](#Implementation)
   - Checks repeatedly its local header for available data (no communication). While this is a busy wait loop, this one is not as bad since there is no data transferred between nodes, just wait and refresh.
   - When the data is there, reads it (no communication), then updates its local header with the new pointer (no communication).
   - Don't update the header version on the producer node, that node will do it itself when necessary
-
+- _For client-bound buffers, the protocol is slightly different, and not implemented yet_
 ### Shared memory heap
 
  <img src="https://github.com/mfvalin/io-server/raw/main/doc/shared_memory_heap.svg"
