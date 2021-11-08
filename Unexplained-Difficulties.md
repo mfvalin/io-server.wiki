@@ -44,3 +44,58 @@ some compilers do not behave in a sane manner when C_LOC(whatever) is used as a 
 type(C_PTR) :: temp<br>
 temp = C_LOC(whatever)<br>
 call procedure(temp)
+
+### Default initialization of nested derived types (Intel compiler)
+
+The following code illustrates an issue with the Intel Fortran compiler (tested with 19.x and 21.4), where the compiler crashes when a function tries to instantiate a default-initialized derived type "user" that contains a derived type "grid" (from another module), which itself contains an array of another derived type "grid_inner". The solution in this particular case is to pass the result of the default initialization function of "grid_inner" to the constructor of "grid" when providing a default value for the member of "user".
+
+```
+module grid_assembly_module
+  implicit none
+
+  type :: grid_inner
+    integer :: tag = -1
+  end type
+
+  type :: grid
+    type(grid_inner), dimension(1) :: inner = grid_inner()
+  contains
+    procedure, pass, public :: get_num
+  end type
+
+contains
+
+  function get_num(this) result(num)
+    implicit none
+    class(grid), intent(in) :: this
+    integer :: num
+    num = 0
+  end function get_num
+
+end module grid_assembly_module
+
+!--------------------------
+! User module
+module grid_user
+  use grid_assembly_module
+  implicit none
+
+  type :: user
+      type(grid) :: g = grid(grid_inner()) ! OK for both compilers
+      !type(grid) :: g = grid()            ! crashes ifort, OK for gfortran
+  contains
+    procedure, pass :: generate_crash
+  end type user
+
+contains
+
+  subroutine generate_crash(this)
+    implicit none
+    class(user), intent(in) :: this
+    integer :: dummy
+    dummy = this % g % get_num()
+  end subroutine generate_crash
+
+end module grid_user
+!--------------------------
+```
