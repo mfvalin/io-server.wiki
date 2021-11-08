@@ -47,7 +47,7 @@ call procedure(temp)
 
 ### Default initialization of nested derived types (Intel compiler)
 
-The following code illustrates an issue with the Intel Fortran compiler (tested with 19.x and 21.4), where the compiler crashes when a function tries to instantiate a default-initialized derived type "user" that contains a derived type "grid" (from another module), which itself contains an array of another derived type "grid_inner". The solution in this particular case is to pass the result of the default initialization function of "grid_inner" to the constructor of "grid" when providing a default value for the member of "user".
+The following code illustrates an issue with the Intel Fortran compiler (tested with 19.x and 21.4), where the compiler crashes when a function tries to instantiate a default-initialized derived type "user" that contains a derived type "grid" (from another module), which itself contains an array of another derived type "grid_inner". The solution in this particular case is to pass the result of the default initialization function of "grid_inner" to the constructor of "grid" when providing a default value for the member of "user" (-> `type(grid) :: g = grid(grid_inner())`).
 
 ```
 module grid_assembly_module
