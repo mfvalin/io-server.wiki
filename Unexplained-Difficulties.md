@@ -24,26 +24,32 @@ We just allocate the memory directly with calls to `shmget` and `shmat`, which i
 
 ### Using the Fortran transfer intrinsic
 
-when using something like <br>b = transfer( A , b )<br>it can be unhealthy not to have a variable in A
+When using something like<br>
+`b = transfer( A , b )`,<br>
+it can be unhealthy not to have a variable in A.
 
-b = transfer( fn(x,y,...) , b ) <br>can lead to silently generated incorrect code (if unlucky) or a compiler crash (if lucky)
+`b = transfer( fn(x,y,...) , b )` <br>can lead to silently generated incorrect code (if unlucky) or a compiler crash (if lucky)
 
-N.B. the same behavior has been observed when transfer(a,b) is used as a function/subroutine argument (same workaround)
+N.B. the same behavior has been observed when `transfer(a,b)` is used as a function/subroutine argument (same workaround)
 
 #### Workaround
 
-temp = fn(x,y,...)<br>
+```
+temp = fn(x,y,...)
 b = transfer( temp, b )
+```
 
 ### Using the Fortran C_LOC intrinsic
 
-some compilers do not behave in a sane manner when C_LOC(whatever) is used as a procedure argument
+Some compilers do not behave in a sane manner when `C_LOC(whatever)` is used as a procedure argument
 
 #### Workaround
 
-type(C_PTR) :: temp<br>
-temp = C_LOC(whatever)<br>
+```
+type(C_PTR) :: temp
+temp = C_LOC(whatever)
 call procedure(temp)
+```
 
 ### Default initialization of nested derived types (Intel compiler)
 
