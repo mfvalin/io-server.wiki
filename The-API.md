@@ -11,11 +11,11 @@ The IO server library exposes 3 main elements to be used by the model to interac
 ```
  use ioserver_context
  type(ioserver_context) :: context
- type(ioserver_file)    :: f
+ type(model_stream)     :: f
 
  ! Must first initialize the IO-server library
  ! return .true. for success, .false. for failure
- status = context % init(num_relays_per_node, process_type)   ! Process type can be model, input-server, output-server, comm channel
+ status = context % init(num_relays_per_node)
 
  f = context % open_stream('file_name_pattern')               ! Open a stream 
 
