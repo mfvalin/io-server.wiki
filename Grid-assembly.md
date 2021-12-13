@@ -1,0 +1,1 @@
+![Grid assembly](https://github.com/mfvalin/io-server/raw/main/doc/grid_assembly_1.svg)
