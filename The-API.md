@@ -1,66 +1,15 @@
-== The API (proposed user view) ==
+# The API (proposed user view)
 
-=== The Shared Memory user interface ===
-declaring a heap
- use shmem_heap         ! acquire type definitions and associated procedures
- type(heap) :: h        ! a (shared) memory heap (by default the "process default heap")
-creating a heap from my own memory
- type(heap) :: h                                        ! a heap
- integer(C_INT), dimension(whatever), target :: myheap  ! array to transform into a heap
- type(C_PTR) :: p                                       ! will point to the heap address in memory
- p = h%create(C_LOC(myheap), whatever)                  ! create heap
-accessing one of the IO server package heaps (optional)
- integer :: n, status            ! n expected to be 0
- status = io_server_heap(h, n)   ! return 0 if O.K., error code otherwise
-(de)allocating memory blocks on a heap   (not expected in model code)
- use shmem_heap         ! acquire type definitions and associated procedures
- type(heap) :: h        ! a (shared) memory heap (by default the "process default heap")
- type(C_PTR) :: block
- integer(C_SIZE_T) :: nbytes
- block = h % alloc(nbytes)
- status = h % free(block)
-(de)allocating Fortran arrays on a heap (expected in model code)
- 
- use shmem_heap         ! acquire type definitions and associated procedures
- type(heap) :: h        ! a (shared) memory heap (by default the "process default heap")
- integer(kind=4), dimension(:,:),  pointer :: iarray2d
- real(kind=8), dimension(:,:,:,:), pointer :: darray4d
- integer :: ni, nj, nk, nt
- type(block_meta_f08) :: ibmi2d, dbmi4d            ! descriptors associated with the arrays
- 
- ibmi2d = h % allocate(iarray2d, [ni, nj])         ! allocate a 2D integer Fortran array
- iarray2d = 0                                      ! do something with iarray2d
- h % free(ibmi2d)                                  ! free using metadata
- dbmi4d = h % allocate(darray4d, [ni, nj, nk, nt]) ! allocate a 4D real*8 Fortran array
- darray4d = 0.0_8                                  ! do something with darray4d
- h % free(dbmi4d)                                  ! free using metadata
+The IO server library exposes 3 main elements to be used by the model to interact with it:
 
-=== The data serializer (supersedes pickling) ===
-creating a serializing container
- #include <serializer.hf>
- use data_serialize
- JAR_DECLARE(my_jar)               ! declaration of a serializing container
- integer :: ok
- . . . .
- ok = JAR_CREATE(my_jar, 4096)     ! this container can hold of to 4096 32 bit items
+* **Streams**: The model can open them, use them to send data to be interpolated, written, or otherwise processed on the server, and close them.
+* **Shared memory heap**: Can be used to place data directly accessible to other processes on the node so that they can transmit it without the model having to copy it.
+* **Serializer**: Can be used to transmit data without knowing anything about how that data is structured.
 
-adding data to a container
- type(some_type) :: scalar
- type(some_other_type), dimension(nnn) :: array
- integer :: n
- . . . .
- n = JAR_PUT_SINGLE(my_jar, scalar)           ! put scalar into container
- n = JAR_PUT_MULTI(my_jar, array(start:end))  ! put array(start:end) into container
-retrieving data from a container
- type(some_type) :: scalar2
- type(some_other_type), dimension(nnn) :: array2
- n = JAR_GET_SINGLE(my_jar, scalar2)          ! populate scalar2 from container
- n = JAR_GET_MULTI(my_jar,array2(start2:end2))  ! populate array2(start2:end2) from container
- ! end2 - start2 must be equal to end - start
-=== The model (user) interface to the IO server package ===
-==== model -> IO server ====
-
- use ioserver_[something]
+## The model (user) interface to the IO server package
+### model -> IO server 
+```
+ use ioserver_context
  type(ioserver_context) :: context
  type(ioserver_file)    :: f
 
@@ -68,7 +17,7 @@ retrieving data from a container
  ! return .true. for success, .false. for failure
  status = context % init(num_relays_per_node, process_type)   ! Process type can be model, input-server, output-server, comm channel
 
- f = context % open('file_name_pattern')                            ! Open a file 
+ f = context % open_stream('file_name_pattern')               ! Open a stream 
 
  status = f % set_value(symbol, value)                              ! Set the value of a symbol
  status = f % write(mydata , area ,grid_in ,grid_out , cprs, meta)  ! write data
@@ -82,12 +31,86 @@ retrieving data from a container
 
  status = f % close()                                   ! Close output file
  call context % finalize()                              ! Terminate server library (will close any open file)
+```
+
+## The Shared Memory user interface
+declaring a heap
+
+```
+use shmem_heap         ! acquire type definitions and associated procedures
+type(heap) :: h        ! a (shared) memory heap (by default the "process default heap")`
+```
+creating a heap from my own memory
+```
+ type(heap) :: h                                        ! a heap
+ integer(C_INT), dimension(whatever), target :: myheap  ! array to transform into a heap
+ type(C_PTR) :: p                                       ! will point to the heap address in memory
+ p = h%create(C_LOC(myheap), whatever)                  ! create heap
+```
+accessing one of the IO server package heaps (optional)
+```
+ integer :: n, status            ! n expected to be 0
+ status = io_server_heap(h, n)   ! return 0 if O.K., error code otherwise
+```
+(de)allocating memory blocks on a heap   (not expected in model code)
+ use shmem_heap         ! acquire type definitions and associated procedures
+ type(heap) :: h        ! a (shared) memory heap (by default the "process default heap")
+ type(C_PTR) :: block
+ integer(C_SIZE_T) :: nbytes
+ block = h % alloc(nbytes)
+ status = h % free(block)
+(de)allocating Fortran arrays on a heap (expected in model code)
+```
+ use shmem_heap         ! acquire type definitions and associated procedures
+ type(heap) :: h        ! a (shared) memory heap (by default the "process default heap")
+ integer(kind=4), dimension(:,:),  pointer :: iarray2d
+ real(kind=8), dimension(:,:,:,:), pointer :: darray4d
+ integer :: ni, nj, nk, nt
+ type(block_meta_f08) :: ibmi2d, dbmi4d            ! descriptors associated with the arrays
+ 
+ ibmi2d = h % allocate(iarray2d, [ni, nj])         ! allocate a 2D integer Fortran array
+ iarray2d = 0                                      ! do something with iarray2d
+ h % free(ibmi2d)                                  ! free using metadata
+ dbmi4d = h % allocate(darray4d, [ni, nj, nk, nt]) ! allocate a 4D real*8 Fortran array
+ darray4d = 0.0_8                                  ! do something with darray4d
+ h % free(dbmi4d)                                  ! free using metadata
+```
+
+## The data serializer (supersedes pickling)
+creating a serializing container
+```
+ #include <serializer.hf>
+ use data_serialize
+ JAR_DECLARE(my_jar)               ! declaration of a serializing container
+ integer :: ok
+ . . . .
+ ok = JAR_CREATE(my_jar, 4096)     ! this container can hold of to 4096 32 bit items
+```
+
+adding data to a container
+```
+ type(some_type) :: scalar
+ type(some_other_type), dimension(nnn) :: array
+ integer :: n
+ . . . .
+ n = JAR_PUT_SINGLE(my_jar, scalar)           ! put scalar into container
+ n = JAR_PUT_MULTI(my_jar, array(start:end))  ! put array(start:end) into container
+```
+retrieving data from a container
+```
+ type(some_type) :: scalar2
+ type(some_other_type), dimension(nnn) :: array2
+ n = JAR_GET_SINGLE(my_jar, scalar2)          ! populate scalar2 from container
+ n = JAR_GET_MULTI(my_jar,array2(start2:end2))  ! populate array2(start2:end2) from container
+ ! end2 - start2 must be equal to end - start
+```
 
  
-=== Data serializing / deserializing (pickling) (superseded by serializing containers) ===
+## Data serializing / deserializing (pickling) (superseded by serializing containers)
 Complex metadata must be serialized before being passed to "write" to be carried transparently the container (jar) is expected to be a large enough integer array (terminology borrowed from Python serializing)
 
-Serializing example : 
+Serializing example :
+```
    #include <io-server/serialize.hf>
    type(metadata1) :: m1
    type(metadata2), dimension(10) :: m2
@@ -95,15 +118,16 @@ Serializing example :
    integer :: jarsize1, jarsize2
    PICKLE_SCALAR(jar, 0, jarsize1, m1)           ! serialize m1 and store into jar(1:jarsize1)
    PICKLE_ARRAY(jar, jarsize1, jarsize2, m2(1:5)) ! add m2(1:5) into jar(jarsize1+1:jarsize2)
+```
 
-Deserializing example : 
+Deserializing example
+```
   UNPICKLE_SCALAR(jar, 0, jarsize1, m1)           ! store jar(1:jarsize1) into m1
   UNPICKLE_ARRAY(jar, jarsize1, jarsize2, m2(4:9)) ! store jar(jarsize1+1:jarsize2 into m2(4:9)
-=== Configuring the IO server processes (work in progress)===
+```
+## Configuring the IO server processes (work in progress)
+```
  export IO_SERVER_CONFIG='CTRLMEM = n0,  REMOTEMEM = n2, SERVERMEM = n3'
  export IO_RELAY_CONFIG='RELAYMEM = n1, MHEAP = n4, MCIO = n5,n6, RHEAP = n7, RCIO = n8,n9'
  n0, n1, n2, n3, ... in MegaBytes
-
-==== The relay processes ====
-
-==== The server processes ====
+```
