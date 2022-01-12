@@ -40,26 +40,26 @@ declaring a heap
 use shmem_heap         ! acquire type definitions and associated procedures
 type(heap) :: h        ! a (shared) memory heap (by default the "process default heap")`
 ```
-creating a heap from my own memory
+
+To use the heap created during IO server context initialization:
+```
+use ioserver_context
+type(ioserver_context) :: context  ! Initialization described above
+type(heap)             :: h
+
+h = context % get_local_heap()  ! Access the heap created for the current process
+```
+
+
+Creating a heap from my own memory (do we want to allow that?)
 ```
  type(heap) :: h                                        ! a heap
  integer(C_INT), dimension(whatever), target :: myheap  ! array to transform into a heap
  type(C_PTR) :: p                                       ! will point to the heap address in memory
  p = h%create(C_LOC(myheap), whatever)                  ! create heap
 ```
-accessing one of the IO server package heaps (optional)
-```
- integer :: n, status            ! n expected to be 0
- status = io_server_heap(h, n)   ! return 0 if O.K., error code otherwise
-```
-(de)allocating memory blocks on a heap   (not expected in model code)
- use shmem_heap         ! acquire type definitions and associated procedures
- type(heap) :: h        ! a (shared) memory heap (by default the "process default heap")
- type(C_PTR) :: block
- integer(C_SIZE_T) :: nbytes
- block = h % alloc(nbytes)
- status = h % free(block)
-(de)allocating Fortran arrays on a heap (expected in model code)
+
+(De)allocating Fortran arrays on a heap
 ```
  use shmem_heap         ! acquire type definitions and associated procedures
  type(heap) :: h        ! a (shared) memory heap (by default the "process default heap")
@@ -77,7 +77,8 @@ accessing one of the IO server package heaps (optional)
 ```
 
 ## The data serializer (supersedes pickling)
-creating a serializing container
+
+Creating a serializing container
 ```
  #include <serializer.hf>
  use data_serialize
@@ -87,44 +88,24 @@ creating a serializing container
  ok = JAR_CREATE(my_jar, 4096)     ! this container can hold of to 4096 32 bit items
 ```
 
-adding data to a container
+Adding data to a container
 ```
  type(some_type) :: scalar
  type(some_other_type), dimension(nnn) :: array
  integer :: n
  . . . .
- n = JAR_PUT_SINGLE(my_jar, scalar)           ! put scalar into container
- n = JAR_PUT_MULTI(my_jar, array(start:end))  ! put array(start:end) into container
+ n = JAR_PUT_ITEM(my_jar, scalar)             ! put scalar into container
+ n = JAR_PUT_ITEMS(my_jar, array(start:end))  ! put array(start:end) into container
 ```
-retrieving data from a container
+Retrieving data from a container
 ```
  type(some_type) :: scalar2
  type(some_other_type), dimension(nnn) :: array2
- n = JAR_GET_SINGLE(my_jar, scalar2)          ! populate scalar2 from container
- n = JAR_GET_MULTI(my_jar,array2(start2:end2))  ! populate array2(start2:end2) from container
+ n = JAR_GET_ITEM(my_jar, scalar2)              ! populate scalar2 from container
+ n = JAR_GET_ITEMS(my_jar,array2(start2:end2))  ! populate array2(start2:end2) from container
  ! end2 - start2 must be equal to end - start
 ```
 
- 
-## Data serializing / deserializing (pickling) (superseded by serializing containers)
-Complex metadata must be serialized before being passed to "write" to be carried transparently the container (jar) is expected to be a large enough integer array (terminology borrowed from Python serializing)
-
-Serializing example :
-```
-   #include <io-server/serialize.hf>
-   type(metadata1) :: m1
-   type(metadata2), dimension(10) :: m2
-   integer, dimension(1000) :: jar
-   integer :: jarsize1, jarsize2
-   PICKLE_SCALAR(jar, 0, jarsize1, m1)           ! serialize m1 and store into jar(1:jarsize1)
-   PICKLE_ARRAY(jar, jarsize1, jarsize2, m2(1:5)) ! add m2(1:5) into jar(jarsize1+1:jarsize2)
-```
-
-Deserializing example
-```
-  UNPICKLE_SCALAR(jar, 0, jarsize1, m1)           ! store jar(1:jarsize1) into m1
-  UNPICKLE_ARRAY(jar, jarsize1, jarsize2, m2(4:9)) ! store jar(jarsize1+1:jarsize2 into m2(4:9)
-```
 ## Configuring the IO server processes (work in progress)
 ```
  export IO_SERVER_CONFIG='CTRLMEM = n0,  REMOTEMEM = n2, SERVERMEM = n3'
