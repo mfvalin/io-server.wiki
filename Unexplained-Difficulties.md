@@ -105,3 +105,12 @@ contains
 end module grid_user
 !--------------------------
 ```
+
+### Using (printing) a not-yet-allocated allocatable character variable
+
+```
+character(len=:), allocatable :: name
+print *, name                            ! Fine with Intel and GNU, but crashes at runtime with AOCC
+```
+
+Printing an unallocated character variable works with Intel and GNU compilers, as if the variable is simply an empty string. However, when compiled with AOCC, the program crashes with a failed deallocation error.
